@@ -1,0 +1,91 @@
+import Foundation
+import Observation
+
+/// The app's state and the single place where user intents are applied.
+@MainActor
+@Observable
+public final class AppModel {
+    enum DefaultsKey {
+        static let mouseInversionEnabled = "mouseInversionEnabled"
+    }
+
+    /// Whether the user wants mouse wheel scrolling inverted (persisted).
+    public private(set) var isMouseInversionEnabled: Bool
+
+    /// Whether the event tap is actually installed and inverting events.
+    public private(set) var isMouseInversionActive = false
+
+    public private(set) var isAccessibilityGranted = false
+
+    @ObservationIgnored private let scrollTap: any ScrollEventTapping
+    @ObservationIgnored private let accessibility: any AccessibilityPermissionProviding
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private var permissionPolling: Task<Void, Never>?
+
+    public init(
+        scrollTap: any ScrollEventTapping = ScrollEventTap(),
+        accessibility: any AccessibilityPermissionProviding = AccessibilityPermission(),
+        defaults: UserDefaults = .standard
+    ) {
+        self.scrollTap = scrollTap
+        self.accessibility = accessibility
+        self.defaults = defaults
+        defaults.register(defaults: [DefaultsKey.mouseInversionEnabled: true])
+        isMouseInversionEnabled = defaults.bool(forKey: DefaultsKey.mouseInversionEnabled)
+    }
+
+    /// Reads the current state of the system and applies the user's preferences.
+    /// Starts polling for the Accessibility permission when it is missing.
+    public func start() {
+        refresh()
+        if !isAccessibilityGranted {
+            startPermissionPolling()
+        }
+    }
+
+    /// Re-reads the system state, e.g. when the menu is opened.
+    public func refresh() {
+        isAccessibilityGranted = accessibility.isGranted
+        applyMouseInversion()
+    }
+
+    public func setMouseInversionEnabled(_ enabled: Bool) {
+        isMouseInversionEnabled = enabled
+        defaults.set(enabled, forKey: DefaultsKey.mouseInversionEnabled)
+        applyMouseInversion()
+    }
+
+    public func requestAccessibilityAccess() {
+        accessibility.requestAccess()
+        startPermissionPolling()
+    }
+
+    public func openAccessibilitySettings() {
+        accessibility.openSystemSettings()
+        startPermissionPolling()
+    }
+
+    private func applyMouseInversion() {
+        if isMouseInversionEnabled && isAccessibilityGranted {
+            scrollTap.start()
+        } else {
+            scrollTap.stop()
+        }
+        isMouseInversionActive = scrollTap.isRunning
+    }
+
+    private func startPermissionPolling() {
+        guard permissionPolling == nil else { return }
+        permissionPolling = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard let self else { return }
+                if self.accessibility.isGranted {
+                    self.refresh()
+                    self.permissionPolling = nil
+                    return
+                }
+            }
+        }
+    }
+}
