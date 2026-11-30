@@ -46,6 +46,10 @@ lint: ## Check formatting with swift-format
 format: ## Format the sources in place with swift-format
 	swift format format --in-place --recursive Package.swift Sources Tests
 
+.PHONY: icon
+icon: ## Redraw App/AppIcon.icns and docs/images/icon.png from scripts/make-icon.swift
+	swift scripts/make-icon.swift App/AppIcon.icns docs/images/icon.png
+
 .PHONY: app
 app: ## Build the release app bundle into dist/ (ARCHS="arm64 x86_64")
 	swift build -c release $(ARCH_FLAGS) --product $(APP_NAME)

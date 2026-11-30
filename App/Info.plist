@@ -8,6 +8,8 @@
 	<string>ScrollFix</string>
 	<key>CFBundleExecutable</key>
 	<string>ScrollFix</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
 	<string>dev.scrollfix.ScrollFix</string>
 	<key>CFBundleInfoDictionaryVersion</key>

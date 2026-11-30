@@ -28,6 +28,7 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 
 cp "$executable" "$app/Contents/MacOS/$name"
 cp "$root/App/Info.plist" "$app/Contents/Info.plist"
+cp "$root/App/AppIcon.icns" "$app/Contents/Resources/AppIcon.icns"
 printf 'APPL????' > "$app/Contents/PkgInfo"
 
 plist="$app/Contents/Info.plist"
