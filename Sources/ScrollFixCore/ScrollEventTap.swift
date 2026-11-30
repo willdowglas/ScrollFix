@@ -32,14 +32,16 @@ public final class ScrollEventTap: ScrollEventTapping {
         // The tap keeps a strong reference to `self` while it is installed;
         // it is balanced in `stop()`.
         let context = Unmanaged.passRetained(self)
-        guard let port = CGEvent.tapCreate(
-            tap: .cgSessionEventTap,
-            place: .headInsertEventTap,
-            options: .defaultTap,
-            eventsOfInterest: CGEventMask(1 << CGEventType.scrollWheel.rawValue),
-            callback: scrollEventTapCallback,
-            userInfo: context.toOpaque()
-        ) else {
+        guard
+            let port = CGEvent.tapCreate(
+                tap: .cgSessionEventTap,
+                place: .headInsertEventTap,
+                options: .defaultTap,
+                eventsOfInterest: CGEventMask(1 << CGEventType.scrollWheel.rawValue),
+                callback: scrollEventTapCallback,
+                userInfo: context.toOpaque()
+            )
+        else {
             context.release()
             return false
         }

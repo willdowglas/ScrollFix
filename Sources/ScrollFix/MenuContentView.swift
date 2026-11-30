@@ -76,9 +76,13 @@ struct MenuContentView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
             model.refresh()
         }
-        .onReceive(DistributedNotificationCenter.default().publisher(for: SystemNaturalScrolling.didChangeNotification)) { _ in
+        .onReceive(naturalScrollingChanges) { _ in
             model.refresh()
         }
+    }
+
+    private var naturalScrollingChanges: NotificationCenter.Publisher {
+        DistributedNotificationCenter.default().publisher(for: SystemNaturalScrolling.didChangeNotification)
     }
 
     private var appVersion: String {

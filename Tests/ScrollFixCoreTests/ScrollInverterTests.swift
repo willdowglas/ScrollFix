@@ -1,18 +1,20 @@
 import CoreGraphics
 import Testing
+
 @testable import ScrollFixCore
 
 @Suite("ScrollInverter")
 struct ScrollInverterTests {
     private func makeScrollEvent(vertical: Int32, horizontal: Int32, continuous: Bool) throws -> CGEvent {
-        let event = try #require(CGEvent(
-            scrollWheelEvent2Source: nil,
-            units: .line,
-            wheelCount: 2,
-            wheel1: vertical,
-            wheel2: horizontal,
-            wheel3: 0
-        ))
+        let event = try #require(
+            CGEvent(
+                scrollWheelEvent2Source: nil,
+                units: .line,
+                wheelCount: 2,
+                wheel1: vertical,
+                wheel2: horizontal,
+                wheel3: 0
+            ))
         event.setIntegerValueField(.scrollWheelEventIsContinuous, value: continuous ? 1 : 0)
         return event
     }
