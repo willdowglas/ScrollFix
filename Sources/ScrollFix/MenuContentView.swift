@@ -1,0 +1,92 @@
+import ScrollFixCore
+import SwiftUI
+
+struct MenuContentView: View {
+    let model: AppModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("ScrollFix")
+                .font(.headline)
+
+            if !model.isAccessibilityGranted {
+                AccessibilityBanner(model: model)
+            }
+
+            SettingToggle(
+                title: "Invert mouse scrolling",
+                subtitle: "Only affects mouse wheels; the trackpad is left untouched.",
+                isOn: Binding(
+                    get: { model.isMouseInversionEnabled },
+                    set: { model.setMouseInversionEnabled($0) }
+                )
+            )
+
+            Divider()
+
+            HStack {
+                Text(appVersion)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("Quit ScrollFix") { NSApplication.shared.terminate(nil) }
+                    .keyboardShortcut("q")
+            }
+        }
+        .padding(16)
+        .frame(width: 320)
+        .onAppear { model.refresh() }
+    }
+
+    private var appVersion: String {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        return version.map { "Version \($0)" } ?? "Development build"
+    }
+}
+
+private struct SettingToggle: View {
+    let title: String
+    let subtitle: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            Toggle(title, isOn: $isOn)
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .controlSize(.small)
+        }
+    }
+}
+
+private struct AccessibilityBanner: View {
+    let model: AppModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Accessibility access needed", systemImage: "exclamationmark.triangle.fill")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.orange)
+            Text("ScrollFix needs Accessibility permission to invert mouse scrolling.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Button("Grant Access") { model.requestAccessibilityAccess() }
+                Button("Open Settings") { model.openAccessibilitySettings() }
+            }
+            .controlSize(.small)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
+    }
+}
