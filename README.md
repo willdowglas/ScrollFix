@@ -25,7 +25,7 @@ The menu bar icon is filled while mouse inversion is active.
 make install        # builds, then copies ScrollFix.app to ~/Applications and launches it
 ```
 
-On first launch, click **Grant Access** in the menu and enable ScrollFix under
+On first launch, choose **Grant Accessibility Access…** from the menu and enable ScrollFix under
 System Settings › Privacy & Security › Accessibility. Mouse inversion starts as
 soon as access is granted; there's no need to relaunch.
 
