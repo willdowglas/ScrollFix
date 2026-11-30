@@ -10,6 +10,8 @@ INSTALL_DIR   ?= $(HOME)/Applications
 
 DIST_DIR   := dist
 APP        := $(DIST_DIR)/$(APP_NAME).app
+DMG        := $(DIST_DIR)/$(APP_NAME)-$(VERSION).dmg
+ZIP        := $(DIST_DIR)/$(APP_NAME)-$(VERSION).zip
 ARCH_FLAGS := $(foreach arch,$(ARCHS),--arch $(arch))
 
 # Some toolchains (seen with the Swift 6.4 Command Line Tools) intermittently
@@ -39,6 +41,23 @@ app: ## Build the release app bundle into dist/ (ARCHS="arm64 x86_64")
 	swift build -c release $(ARCH_FLAGS) --product $(APP_NAME)
 	@mkdir -p $(DIST_DIR)
 	scripts/bundle-app.sh "$$(swift build -c release $(ARCH_FLAGS) --show-bin-path)/$(APP_NAME)" "$(APP)"
+
+.PHONY: dmg
+dmg: app ## Package the app into a drag-to-install disk image
+	@rm -rf "$(DIST_DIR)/dmg" "$(DMG)"
+	@mkdir -p "$(DIST_DIR)/dmg"
+	ditto "$(APP)" "$(DIST_DIR)/dmg/$(APP_NAME).app"
+	ln -s /Applications "$(DIST_DIR)/dmg/Applications"
+	hdiutil create -quiet -volname "$(APP_NAME)" -srcfolder "$(DIST_DIR)/dmg" -ov -format UDZO "$(DMG)"
+	@rm -rf "$(DIST_DIR)/dmg"
+	@if [ "$(SIGN_IDENTITY)" != "-" ]; then codesign --force --timestamp --sign "$(SIGN_IDENTITY)" "$(DMG)"; fi
+	@echo "Created $(DMG)"
+
+.PHONY: zip
+zip: app ## Package the app into a zip archive
+	@rm -f "$(ZIP)"
+	ditto -c -k --keepParent "$(APP)" "$(ZIP)"
+	@echo "Created $(ZIP)"
 
 .PHONY: run
 run: app ## Build the app bundle and launch it from dist/
