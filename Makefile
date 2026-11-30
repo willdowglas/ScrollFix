@@ -38,6 +38,14 @@ build: ## Debug build of every target
 test: ## Run the unit tests
 	swift test $(TEST_FLAGS)
 
+.PHONY: lint
+lint: ## Check formatting with swift-format
+	swift format lint --strict --recursive Package.swift Sources Tests
+
+.PHONY: format
+format: ## Format the sources in place with swift-format
+	swift format format --in-place --recursive Package.swift Sources Tests
+
 .PHONY: app
 app: ## Build the release app bundle into dist/ (ARCHS="arm64 x86_64")
 	swift build -c release $(ARCH_FLAGS) --product $(APP_NAME)
