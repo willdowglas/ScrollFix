@@ -10,7 +10,13 @@ struct AppModelMouseInversionTests {
 
     private func makeModel(accessibilityGranted: Bool = true) -> (AppModel, FakeAccessibilityPermission) {
         let accessibility = FakeAccessibilityPermission(isGranted: accessibilityGranted)
-        let model = AppModel(scrollTap: tap, accessibility: accessibility, defaults: defaults)
+        let model = AppModel(
+            scrollTap: tap,
+            accessibility: accessibility,
+            naturalScrolling: FakeNaturalScrolling(isEnabled: true),
+            launchAtLogin: FakeLaunchAtLogin(),
+            defaults: defaults
+        )
         return (model, accessibility)
     }
 

@@ -20,9 +20,18 @@ public final class AppModel {
     /// Mirrors the system-wide "Natural scrolling" setting.
     public private(set) var isNaturalScrollingEnabled = true
 
+    public private(set) var launchAtLoginStatus = LaunchAtLoginStatus.disabled
+
+    /// The toggle is on once the app is registered, even while awaiting approval.
+    public var isLaunchAtLoginEnabled: Bool { launchAtLoginStatus != .disabled }
+
+    /// The last error raised while changing a setting, shown to the user.
+    public private(set) var errorMessage: String?
+
     @ObservationIgnored private let scrollTap: any ScrollEventTapping
     @ObservationIgnored private let accessibility: any AccessibilityPermissionProviding
     @ObservationIgnored private let naturalScrolling: any NaturalScrollingControlling
+    @ObservationIgnored private let launchAtLogin: any LaunchAtLoginControlling
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var permissionPolling: Task<Void, Never>?
 
@@ -30,11 +39,13 @@ public final class AppModel {
         scrollTap: any ScrollEventTapping = ScrollEventTap(),
         accessibility: any AccessibilityPermissionProviding = AccessibilityPermission(),
         naturalScrolling: any NaturalScrollingControlling = SystemNaturalScrolling(),
+        launchAtLogin: any LaunchAtLoginControlling = SystemLaunchAtLogin(),
         defaults: UserDefaults = .standard
     ) {
         self.scrollTap = scrollTap
         self.accessibility = accessibility
         self.naturalScrolling = naturalScrolling
+        self.launchAtLogin = launchAtLogin
         self.defaults = defaults
         defaults.register(defaults: [DefaultsKey.mouseInversionEnabled: true])
         isMouseInversionEnabled = defaults.bool(forKey: DefaultsKey.mouseInversionEnabled)
@@ -53,6 +64,7 @@ public final class AppModel {
     public func refresh() {
         isAccessibilityGranted = accessibility.isGranted
         isNaturalScrollingEnabled = naturalScrolling.isEnabled
+        launchAtLoginStatus = launchAtLogin.status
         applyMouseInversion()
     }
 
@@ -65,6 +77,20 @@ public final class AppModel {
         isMouseInversionEnabled = enabled
         defaults.set(enabled, forKey: DefaultsKey.mouseInversionEnabled)
         applyMouseInversion()
+    }
+
+    public func setLaunchAtLoginEnabled(_ enabled: Bool) {
+        do {
+            try launchAtLogin.setEnabled(enabled)
+            errorMessage = nil
+        } catch {
+            errorMessage = "Couldn't change launch at login: \(error.localizedDescription)"
+        }
+        launchAtLoginStatus = launchAtLogin.status
+    }
+
+    public func openLoginItemsSettings() {
+        launchAtLogin.openSystemSettings()
     }
 
     public func requestAccessibilityAccess() {

@@ -31,6 +31,33 @@ struct MenuContentView: View {
                 )
             )
 
+            SettingToggle(
+                title: "Launch at login",
+                subtitle: "Start ScrollFix automatically when you log in.",
+                isOn: Binding(
+                    get: { model.isLaunchAtLoginEnabled },
+                    set: { model.setLaunchAtLoginEnabled($0) }
+                )
+            )
+
+            if model.launchAtLoginStatus == .requiresApproval {
+                HStack {
+                    Text("Allow ScrollFix in Login Items to finish.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Open Login Items") { model.openLoginItemsSettings() }
+                        .controlSize(.small)
+                }
+            }
+
+            if let errorMessage = model.errorMessage {
+                Text(errorMessage)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             Divider()
 
             HStack {

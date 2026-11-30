@@ -10,6 +10,7 @@ struct AppModelNaturalScrollingTests {
             scrollTap: FakeScrollEventTap(),
             accessibility: FakeAccessibilityPermission(isGranted: true),
             naturalScrolling: naturalScrolling,
+            launchAtLogin: FakeLaunchAtLogin(),
             defaults: .ephemeral()
         )
     }
@@ -56,6 +57,7 @@ struct AppModelNaturalScrollingTests {
             scrollTap: FakeScrollEventTap(),
             accessibility: FakeAccessibilityPermission(isGranted: true),
             naturalScrolling: StubbornNaturalScrolling(),
+            launchAtLogin: FakeLaunchAtLogin(),
             defaults: .ephemeral()
         )
 
