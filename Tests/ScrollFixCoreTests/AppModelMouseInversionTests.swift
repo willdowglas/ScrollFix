@@ -16,7 +16,8 @@ struct AppModelMouseInversionTests {
             accessibility: accessibility,
             naturalScrolling: FakeNaturalScrolling(isEnabled: true),
             launchAtLogin: FakeLaunchAtLogin(),
-            defaults: defaults
+            defaults: defaults,
+            permissionPollingInterval: .milliseconds(10)
         )
         return (model, accessibility)
     }
@@ -75,6 +76,37 @@ struct AppModelMouseInversionTests {
 
         #expect(model.isAccessibilityGranted)
         #expect(model.isMouseInversionActive)
+    }
+
+    @Test("Inversion starts on its own once Accessibility is granted")
+    func pollsForPermission() async throws {
+        let (model, accessibility) = makeModel(accessibilityGranted: false)
+        model.start()
+
+        accessibility.isGranted = true
+        try await waitUntil { model.isMouseInversionActive }
+
+        #expect(model.isAccessibilityGranted)
+    }
+
+    @Test("Inversion resumes on its own when a revoked permission is granted again")
+    func pollsAfterRevocation() async throws {
+        let (model, accessibility) = makeModel()
+        model.start()
+
+        accessibility.isGranted = false
+        model.refresh()
+        #expect(!model.isMouseInversionActive)
+
+        accessibility.isGranted = true
+        try await waitUntil { model.isMouseInversionActive }
+    }
+
+    private func waitUntil(_ condition: () -> Bool) async throws {
+        for _ in 0..<200 where !condition() {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(condition())
     }
 
     @Test("A tap that fails to start is reported as inactive")

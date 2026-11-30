@@ -33,6 +33,7 @@ public final class AppModel {
     @ObservationIgnored private let naturalScrolling: any NaturalScrollingControlling
     @ObservationIgnored private let launchAtLogin: any LaunchAtLoginControlling
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let permissionPollingInterval: Duration
     @ObservationIgnored private var permissionPolling: Task<Void, Never>?
 
     public init(
@@ -40,29 +41,32 @@ public final class AppModel {
         accessibility: any AccessibilityPermissionProviding = AccessibilityPermission(),
         naturalScrolling: any NaturalScrollingControlling = SystemNaturalScrolling(),
         launchAtLogin: any LaunchAtLoginControlling = SystemLaunchAtLogin(),
-        defaults: UserDefaults = .standard
+        defaults: UserDefaults = .standard,
+        permissionPollingInterval: Duration = .seconds(1)
     ) {
         self.scrollTap = scrollTap
         self.accessibility = accessibility
         self.naturalScrolling = naturalScrolling
         self.launchAtLogin = launchAtLogin
         self.defaults = defaults
+        self.permissionPollingInterval = permissionPollingInterval
         defaults.register(defaults: [DefaultsKey.mouseInversionEnabled: true])
         isMouseInversionEnabled = defaults.bool(forKey: DefaultsKey.mouseInversionEnabled)
     }
 
     /// Reads the current state of the system and applies the user's preferences.
-    /// Starts polling for the Accessibility permission when it is missing.
     public func start() {
         refresh()
+    }
+
+    /// Re-reads the system state, e.g. when the menu is opened. Whenever the
+    /// Accessibility permission is missing (never granted or revoked later), polls
+    /// for it so inversion resumes as soon as it is granted.
+    public func refresh() {
+        isAccessibilityGranted = accessibility.isGranted
         if !isAccessibilityGranted {
             startPermissionPolling()
         }
-    }
-
-    /// Re-reads the system state, e.g. when the menu is opened.
-    public func refresh() {
-        isAccessibilityGranted = accessibility.isGranted
         isNaturalScrollingEnabled = naturalScrolling.isEnabled
         launchAtLoginStatus = launchAtLogin.status
         applyMouseInversion()
@@ -116,7 +120,7 @@ public final class AppModel {
         guard permissionPolling == nil else { return }
         permissionPolling = Task { [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(1))
+                try? await Task.sleep(for: self?.permissionPollingInterval ?? .seconds(1))
                 guard let self else { return }
                 if self.accessibility.isGranted {
                     self.refresh()
