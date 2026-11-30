@@ -44,6 +44,29 @@ make notarize SIGN_IDENTITY="Developer ID Application: Jane Doe (TEAMID)" NOTARY
 CI (`.github/workflows/ci.yml`) runs `make lint`, `make test` and `make zip`
 on every push and pull request.
 
+## Releasing
+
+1. Bump the `VERSION` file and commit it.
+2. Tag the commit and push the tag:
+
+   ```sh
+   git tag v$(cat VERSION)
+   git push origin v$(cat VERSION)
+   ```
+
+`.github/workflows/release.yml` checks that the tag matches `VERSION`, runs the
+tests, builds the universal disk image with `make dmg` and publishes a GitHub
+release with `.github/release-notes.md` as its description. The asset is always
+called `ScrollFix.dmg`, so the README's link to
+`releases/latest/download/ScrollFix.dmg` keeps pointing at the newest version.
+
+Release builds are signed ad hoc, not with a Developer ID, and they aren't
+notarized. macOS therefore asks people to confirm the first launch under
+Privacy & Security › Open Anyway. Every release also has a new signature, so
+the Accessibility grant has to be given again after updating. With an Apple
+Developer account, add the certificate to the workflow and use
+`make notarize SIGN_IDENTITY=… NOTARY_PROFILE=…` to remove both steps.
+
 ## Project layout
 
 ```

@@ -1,0 +1,42 @@
+name: Release
+
+# Push a tag like v1.2.3 (matching the VERSION file) to build the disk image
+# and publish it as a GitHub release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the build number is the commit count
+
+      - name: Check the tag matches VERSION
+        run: |
+          if [ "${GITHUB_REF_NAME#v}" != "$(cat VERSION)" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match VERSION $(cat VERSION)"
+            exit 1
+          fi
+
+      - name: Test
+        run: make test
+
+      - name: Build disk image
+        run: |
+          make dmg
+          # A fixed file name keeps the README's "latest" download link stable.
+          cp "dist/ScrollFix-$(cat VERSION).dmg" dist/ScrollFix.dmg
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/ScrollFix.dmg \
+            --title "ScrollFix $(cat VERSION)" \
+            --notes-file .github/release-notes.md
