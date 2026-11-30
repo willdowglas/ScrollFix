@@ -109,6 +109,24 @@ struct AppModelMouseInversionTests {
         #expect(condition())
     }
 
+    @Test("The status summarises inversion, permission and tap state")
+    func reportsStatus() {
+        let (model, accessibility) = makeModel(accessibilityGranted: false)
+        model.start()
+        #expect(model.inversionStatus == .needsAccessibility)
+
+        accessibility.isGranted = true
+        model.refresh()
+        #expect(model.inversionStatus == .active)
+
+        model.setMouseInversionEnabled(false)
+        #expect(model.inversionStatus == .off)
+
+        tap.canStart = false
+        model.setMouseInversionEnabled(true)
+        #expect(model.inversionStatus == .unavailable)
+    }
+
     @Test("A tap that fails to start is reported as inactive")
     func reportsFailedTap() {
         tap.canStart = false

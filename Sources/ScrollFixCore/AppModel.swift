@@ -25,6 +25,12 @@ public final class AppModel {
     /// The toggle is on once the app is registered, even while awaiting approval.
     public var isLaunchAtLoginEnabled: Bool { launchAtLoginStatus != .disabled }
 
+    public var inversionStatus: InversionStatus {
+        if !isMouseInversionEnabled { return .off }
+        if !isAccessibilityGranted { return .needsAccessibility }
+        return isMouseInversionActive ? .active : .unavailable
+    }
+
     /// The last error raised while changing a setting, shown to the user.
     public private(set) var errorMessage: String?
 
