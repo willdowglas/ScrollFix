@@ -29,6 +29,6 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>Inverts mouse wheel scrolling while keeping the trackpad natural.</string>
+	<string>© 2026 Will Cavalcanti. MIT License.</string>
 </dict>
 </plist>
