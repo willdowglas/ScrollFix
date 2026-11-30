@@ -7,6 +7,8 @@ BUNDLE_ID     ?= dev.scrollfix.ScrollFix
 SIGN_IDENTITY ?= -
 ARCHS         ?= arm64 x86_64
 INSTALL_DIR   ?= $(HOME)/Applications
+# Name of a `xcrun notarytool store-credentials` keychain profile.
+NOTARY_PROFILE ?=
 
 DIST_DIR   := dist
 APP        := $(DIST_DIR)/$(APP_NAME).app
@@ -58,6 +60,14 @@ zip: app ## Package the app into a zip archive
 	@rm -f "$(ZIP)"
 	ditto -c -k --keepParent "$(APP)" "$(ZIP)"
 	@echo "Created $(ZIP)"
+
+.PHONY: notarize
+notarize: ## Notarize and staple the DMG (needs SIGN_IDENTITY="Developer ID Application: ..." and NOTARY_PROFILE)
+	@if [ "$(SIGN_IDENTITY)" = "-" ]; then echo "error: notarization needs a Developer ID SIGN_IDENTITY" >&2; exit 1; fi
+	@if [ -z "$(NOTARY_PROFILE)" ]; then echo "error: set NOTARY_PROFILE (see xcrun notarytool store-credentials)" >&2; exit 1; fi
+	$(MAKE) dmg
+	xcrun notarytool submit "$(DMG)" --keychain-profile "$(NOTARY_PROFILE)" --wait
+	xcrun stapler staple "$(DMG)"
 
 .PHONY: run
 run: app ## Build the app bundle and launch it from dist/
