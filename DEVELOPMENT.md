@@ -9,6 +9,9 @@ directly in Xcode (`open Package.swift`).
 - macOS 14 Sonoma or later
 - Swift 6 toolchain: Xcode 16+ or the Command Line Tools
 
+To build from source and install, run `make install`. It builds the app,
+copies it to `~/Applications` and launches it.
+
 ## Commands
 
 Run `make help` to list every target.

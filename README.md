@@ -9,6 +9,12 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/willdowglas/ScrollFix/releases/latest/download/ScrollFix.dmg"><b>⬇ Download ScrollFix</b></a>
+  ·
+  <a href="https://github.com/willdowglas/ScrollFix/releases">All releases</a>
+</p>
+
+<p align="center">
   <img src="docs/images/demo.gif" width="420" alt="Turning on Natural Scrolling and Invert Mouse Scrolling from the ScrollFix menu">
 </p>
 
@@ -19,16 +25,23 @@ trackpad keeps natural scrolling and the mouse wheel scrolls the traditional way
 
 ## Install
 
-1. Download or clone this repository.
-2. Open **Terminal** in the project folder and run:
+1. **[Download ScrollFix.dmg](https://github.com/willdowglas/ScrollFix/releases/latest/download/ScrollFix.dmg)**
+   and open it.
+2. Drag **ScrollFix** onto the **Applications** folder.
+3. Open **ScrollFix** from your Applications folder.
 
-   ```sh
-   make install
-   ```
+### The first time you open it
 
-   If macOS offers to install the command line developer tools, click
-   **Install**, then run the command again.
-3. ScrollFix opens and a mouse icon appears in your menu bar.
+ScrollFix is free and isn't signed with a paid Apple developer certificate,
+so macOS asks you to confirm once that you trust it:
+
+1. macOS says it couldn't verify ScrollFix. Click **Done**.
+2. Open **System Settings › Privacy & Security** and scroll to the bottom.
+3. Next to *"ScrollFix" was blocked*, click **Open Anyway**, then confirm
+   with your password or Touch ID.
+
+ScrollFix opens and a mouse icon appears in your menu bar. From now on it
+opens normally.
 
 ## Set up (once)
 
@@ -59,6 +72,8 @@ The menu stays open while you flip switches, so you can change several at once.
 
 ## Troubleshooting
 
+- **Updating.** Download the new ScrollFix.dmg, quit ScrollFix, and drag the
+  new app onto **Applications**, choosing **Replace**.
 - **The mouse scrolls the wrong way again after an update.** macOS asks for
   Accessibility access again whenever the app changes. Choose **Grant
   Accessibility Access…** in the menu. If ScrollFix is already switched on in
@@ -66,10 +81,13 @@ The menu stays open while you flip switches, so you can change several at once.
   choose **Restart ScrollFix**.
 - **Scrolling isn't inverted at all.** Make sure no other scroll-reversing app
   is running. Two inverters cancel each other out.
-- **Uninstall.** Run `make uninstall` in the project folder, or quit ScrollFix
-  and drag it to the Trash from the Applications folder inside your home folder.
+- **Uninstall.** Quit ScrollFix from its menu and drag it from Applications to
+  the Trash. You can also remove it from **System Settings › Privacy &
+  Security › Accessibility**.
 
 ---
 
-Want to build, test or package ScrollFix yourself? See the
+Want to build ScrollFix from source, run the tests or make a release? See the
 [development guide](DEVELOPMENT.md).
+
+ScrollFix is free and open source under the [MIT License](LICENSE).
