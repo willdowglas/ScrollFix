@@ -17,18 +17,24 @@ public final class AppModel {
 
     public private(set) var isAccessibilityGranted = false
 
+    /// Mirrors the system-wide "Natural scrolling" setting.
+    public private(set) var isNaturalScrollingEnabled = true
+
     @ObservationIgnored private let scrollTap: any ScrollEventTapping
     @ObservationIgnored private let accessibility: any AccessibilityPermissionProviding
+    @ObservationIgnored private let naturalScrolling: any NaturalScrollingControlling
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var permissionPolling: Task<Void, Never>?
 
     public init(
         scrollTap: any ScrollEventTapping = ScrollEventTap(),
         accessibility: any AccessibilityPermissionProviding = AccessibilityPermission(),
+        naturalScrolling: any NaturalScrollingControlling = SystemNaturalScrolling(),
         defaults: UserDefaults = .standard
     ) {
         self.scrollTap = scrollTap
         self.accessibility = accessibility
+        self.naturalScrolling = naturalScrolling
         self.defaults = defaults
         defaults.register(defaults: [DefaultsKey.mouseInversionEnabled: true])
         isMouseInversionEnabled = defaults.bool(forKey: DefaultsKey.mouseInversionEnabled)
@@ -46,7 +52,13 @@ public final class AppModel {
     /// Re-reads the system state, e.g. when the menu is opened.
     public func refresh() {
         isAccessibilityGranted = accessibility.isGranted
+        isNaturalScrollingEnabled = naturalScrolling.isEnabled
         applyMouseInversion()
+    }
+
+    public func setNaturalScrollingEnabled(_ enabled: Bool) {
+        naturalScrolling.setEnabled(enabled)
+        isNaturalScrollingEnabled = naturalScrolling.isEnabled
     }
 
     public func setMouseInversionEnabled(_ enabled: Bool) {

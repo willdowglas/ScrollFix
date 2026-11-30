@@ -14,6 +14,15 @@ struct MenuContentView: View {
             }
 
             SettingToggle(
+                title: "Natural scrolling",
+                subtitle: "The system-wide macOS setting, for trackpads and mice.",
+                isOn: Binding(
+                    get: { model.isNaturalScrollingEnabled },
+                    set: { model.setNaturalScrollingEnabled($0) }
+                )
+            )
+
+            SettingToggle(
                 title: "Invert mouse scrolling",
                 subtitle: "Only affects mouse wheels; the trackpad is left untouched.",
                 isOn: Binding(
@@ -36,6 +45,13 @@ struct MenuContentView: View {
         .padding(16)
         .frame(width: 320)
         .onAppear { model.refresh() }
+        // Fires every time the menu window opens, so the switches never show stale values.
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+            model.refresh()
+        }
+        .onReceive(DistributedNotificationCenter.default().publisher(for: SystemNaturalScrolling.didChangeNotification)) { _ in
+            model.refresh()
+        }
     }
 
     private var appVersion: String {
