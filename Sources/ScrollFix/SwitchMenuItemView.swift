@@ -77,6 +77,11 @@ final class SwitchMenuItemView: NSView {
         switchChanged()
     }
 
+    /// Flips the switch with its animation, as a click would.
+    func simulateClick() {
+        toggle.performClick(nil)
+    }
+
     @objc private func switchChanged() {
         onChange?(isOn)
     }

@@ -18,11 +18,15 @@ enum ScrollFixApp {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let model = AppModel()
     private var menuController: StatusMenuController?
+    private var demoCommands: DemoCommandChannel?
     private var observers: [any NSObjectProtocol] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         model.start()
-        menuController = StatusMenuController(model: model)
+        let menuController = StatusMenuController(model: model)
+        self.menuController = menuController
+        demoCommands = DemoCommandChannel.fromLaunchArguments(menuController: menuController)
+        demoCommands?.start()
 
         // Natural scrolling can also be changed in System Settings.
         let model = model

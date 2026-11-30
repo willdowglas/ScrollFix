@@ -148,6 +148,27 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
     @objc private func quit() { NSApplication.shared.terminate(nil) }
 
+    // MARK: Demo recording
+
+    /// Runs a command from `DemoCommandChannel`. Unknown commands are ignored.
+    func performDemoCommand(_ command: String) {
+        switch command {
+        case "open":
+            // Opening blocks in menu tracking until the menu closes, so do it
+            // after the current command has returned.
+            DispatchQueue.main.async { [statusItem] in statusItem.button?.performClick(nil) }
+        case "close":
+            menu.cancelTracking()
+        case "toggle natural":
+            naturalScrollingRow.simulateClick()
+        case "toggle invert":
+            mouseInversionRow.simulateClick()
+        case "toggle login":
+            launchAtLoginRow.simulateClick()
+        default:
+            break
+        }
+    }
 }
 
 extension NSMenuItem {
